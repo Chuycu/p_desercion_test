@@ -1,0 +1,35 @@
+name: Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "notebook/**.ipynb"
+      - "src/**"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Convertir notebook
+        run: python scripts/convert_notebook.py notebook/desercio.ipynb
+      
+      - name: Correr pipeline
+        run: python src/main.py
+
+      - name: Guardar resultados
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "auto: resultados actualizados"
+          file_pattern: "src/*.py resultados/*.csv"

@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: desercion_pipeline
+    volumes:
+      - resultados:/app/resultados  # comparte resultados con dashboard
+      - ./data:/app/data            # monta datos externos sin rebuilds
+    env_file:
+      - .env
+    restart: "no"                   # corre una vez y termina
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    container_name: desercion_dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - resultados:/app/resultados
+    env_file:
+      - .env
+    profiles:
+      - dashboard        # solo se levanta si se llama explícitamente
+    restart: unless-stopped         
+
+volumes:
+  resultados:                       # volumen compartido entre servicios
